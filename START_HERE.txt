@@ -1,0 +1,41 @@
+COUGAR COMMONS — RUN THIS PROJECT IN VS CODE
+
+1. Extract the ZIP, then open the CougarCommons-SE370 directory in VS Code.
+   You should see build.gradle and gradlew.bat at the top level.
+
+2. With JDK 21 installed, open Terminal > New Terminal (PowerShell) and run:
+
+      .\gradlew.bat clean test
+      .\gradlew.bat bootRun
+
+3. Open http://localhost:8080 in your browser.
+
+4. To test club features: create 2–3 FICTIONAL students using campus-format
+   email addresses, join the same sample club, post private club updates,
+   and review the roster.
+
+5. To test site administration, first create an ordinary student account
+   (e.g. testadmin@cougars.csusm.edu). Stop Spring Boot with Ctrl+C, then run:
+
+      $env:COUGAR_DEV_BOOTSTRAP_ENABLED="true"
+      $env:COUGAR_DEV_BOOTSTRAP_EMAIL="testadmin@cougars.csusm.edu"
+      .\gradlew.bat bootRun
+
+   Stop it again (Ctrl+C). IMPORTANT: disable bootstrap immediately:
+
+      Remove-Item Env:\COUGAR_DEV_BOOTSTRAP_ENABLED
+      Remove-Item Env:\COUGAR_DEV_BOOTSTRAP_EMAIL
+      .\gradlew.bat bootRun
+
+   Sign in as that account and open http://localhost:8080/admin.
+   From there you can manage site roles and open club pages to assign
+   club leaders/admins. Club leaders can appoint club admins.
+
+6. If you want your accounts from the PREVIOUS ZIP, stop the old server,
+   back up its data/ folder, and copy that folder into this project before
+   launching it. Without that step, this copy starts a new H2 database.
+
+Full details, roles, schema, and tests are described in README.md.
+
+SECURITY: local prototype only; do not enter real student IDs or campus
+passwords. University email ownership and enrollment are NOT verified.

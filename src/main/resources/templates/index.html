@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cougar Commons · Your campus community</title><link rel="stylesheet" th:href="@{/css/styles.css}">
+</head><body>
+<div th:replace="~{fragments/shell :: header}"></div>
+<main>
+ <section class="hero"><div class="container hero-grid">
+   <div class="hero-content">
+      <span class="eyebrow eyebrow-light"><span class="live-dot"></span> A CAMPUS COMMUNITY, BUILT FOR YOU</span>
+      <h1>Your campus.<br><em>Your community.</em></h1>
+      <p>Clubs worth discovering. Events worth showing up for. People worth meeting. Your next great campus experience starts here.</p>
+      <div class="button-row"><a class="button button-white" th:href="@{/clubs}">Discover clubs <span aria-hidden="true">↗</span></a><a class="button button-outline-light" th:href="@{/events}">Explore events</a></div>
+      <div class="hero-caption"><span class="mini-star">✦</span> Open to CSUSM students with a campus email</div>
+   </div>
+   <div class="hero-visual" aria-hidden="true">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <div class="float-card card-blue"><div class="float-icon">✦</div><div><small>YOUR NEXT CONNECTION</small><strong>Find your people</strong></div><span class="float-arrow">↗</span></div>
+      <div class="float-card card-white"><div class="float-icon light">◈</div><div><small>MADE FOR CAMPUS LIFE</small><strong>Make a difference</strong></div></div>
+      <div class="hero-dots">• • • • • •</div>
+   </div>
+ </div></section>
+ <section class="statband"><div class="container stats-grid">
+   <div><strong th:text="${clubCount}">4</strong><span>Community clubs to explore</span></div>
+   <div><strong>01</strong><span>Place to stay connected</span></div>
+   <div><strong>∞</strong><span>Possibilities to get involved</span></div>
+ </div></section>
+ <section class="section container"><div class="section-head"><div><span class="eyebrow">FIND YOUR CIRCLE</span><h2>A club for every curiosity.</h2><p>Discover communities built around your interests, passions, and goals.</p></div><a class="inline-link" th:href="@{/clubs}">See all clubs <span>↗</span></a></div>
+   <div class="card-grid clubs-grid">
+     <a class="club-card" th:each="club,iter : ${clubs}" th:href="@{/clubs/{id}(id=${club.clubId})}">
+       <div class="club-card-banner" th:classappend="${'banner-' + (iter.index % 3)}"><span th:text="${club.category}">Technology</span><div class="banner-symbol" aria-hidden="true">✳</div></div>
+       <div class="club-card-content"><h3 th:text="${club.name}">Club</h3><p th:text="${club.description}">Club description.</p><span class="card-link">Explore club <span aria-hidden="true">↗</span></span></div>
+     </a>
+   </div>
+ </section>
+ <section class="section section-soft"><div class="container"><div class="section-head"><div><span class="eyebrow">ON THE CALENDAR</span><h2>What's happening around campus?</h2><p>Stay in the loop, one experience at a time.</p></div><a class="inline-link" th:href="@{/events}">All events <span>↗</span></a></div>
+  <div class="event-list" th:if="${!events.isEmpty()}"><a class="event-row" th:each="event : ${events}" th:href="@{/events/{id}(id=${event.activityId})}"><span class="event-date"><strong th:text="${#temporals.format(event.startTime,'dd')}">12</strong><small th:text="${#temporals.format(event.startTime,'MMM')}">NOV</small></span><span class="event-info"><span class="eyebrow muted" th:text="${event.club != null ? event.club.name : 'Community event'}">Event</span><strong th:text="${event.title}">Event title</strong><small th:text="${event.location}">Location</small></span><span class="event-row-arrow">↗</span></a></div>
+  <div class="empty-panel" th:if="${events.isEmpty()}"><div class="empty-icon">✳</div><h3>Be the first to put something on the calendar.</h3><p>Once students share events, you'll see them here.</p><a class="button button-primary" th:href="@{/events/new}">Create an event</a></div>
+ </div></section>
+ <section class="section container"><div class="section-head"><div><span class="eyebrow">THE CONVERSATION</span><h2>Good things are being shared.</h2><p>Announcements, ideas, opportunities—straight from your community.</p></div><a class="inline-link" th:href="@{/posts}">Community feed <span>↗</span></a></div>
+ <div class="post-grid" th:if="${!posts.isEmpty()}"><article class="post-card" th:each="post : ${posts}"><div class="post-meta"><span class="avatar avatar-small" th:text="${#strings.substring(post.author.firstName,0,1)}">A</span><div><strong th:text="${post.author.fullName}">Name</strong><small th:text="${#temporals.format(post.publishDate, 'MMM d, yyyy')}">Date</small></div></div><span class="tag" th:text="${post.club == null ? 'Community' : post.club.name}">Community</span><h3 th:text="${post.title}">Title</h3><p class="line-clamp" th:text="${post.message}">Message</p></article></div>
+ <div class="empty-panel" th:if="${posts.isEmpty()}"><div class="empty-icon">✎</div><h3>Start the conversation.</h3><p>Share a club announcement, campus tip, or something worth knowing.</p><a class="button button-primary" th:href="@{/posts/new}">Write a post</a></div>
+ </section>
+ <section class="container cta-panel"><div><span class="eyebrow eyebrow-light">YOUR NEXT CHAPTER STARTS HERE</span><h2>Don't just go to campus.<br>Be part of it.</h2><p th:text="${currentStudent == null ? 'Join the Commons and start making connections.' : 'There is always something new to discover.'}">Join us.</p></div><a class="button button-white" th:href="${currentStudent == null ? '/register' : '/dashboard'}" th:text="${currentStudent == null ? 'Create your student account ↗' : 'Go to my space ↗'}">Get started</a></section>
+</main><div th:replace="~{fragments/shell :: footer}"></div>
+</body></html>

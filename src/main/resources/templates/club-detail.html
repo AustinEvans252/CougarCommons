@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title th:text="${club.name + ' · Cougar Commons'}">Club · Cougar Commons</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body><div th:replace="~{fragments/shell :: header}"></div>
+<main>
+  <section class="club-detail-hero"><div class="container">
+    <a class="back-link back-light" th:href="@{/clubs}">← All clubs</a>
+    <span class="eyebrow eyebrow-light" th:text="${club.category}">Technology</span>
+    <h1 th:text="${club.name}">Club name</h1>
+    <p th:text="${club.description}">Club description</p>
+    <div class="club-hero-bottom">
+      <span class="club-count" th:text="${memberCount + (memberCount == 1 ? ' member' : ' members')}">0 members</span>
+      <span th:if="${clubRole != null}" class="tag tag-bright" th:text="${'Your role: ' + clubRole.name()}">Your role: MEMBER</span>
+      <form th:if="${currentStudent != null and !isMember}" method="post" th:action="@{/clubs/{id}/join(id=${club.clubId})}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button class="button button-white" type="submit">Join this club +</button>
+      </form>
+      <form th:if="${currentStudent != null and isMember and clubRole.name() != 'LEADER'}" method="post" th:action="@{/clubs/{id}/leave(id=${club.clubId})}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button class="button button-outline-light" type="submit">Leave club</button>
+      </form>
+      <span th:if="${clubRole != null and clubRole.name() == 'LEADER'}" class="hint-light">Transfer leadership to leave this club</span>
+      <a th:if="${currentStudent == null}" class="button button-white" th:href="@{/login}">Log in to join →</a>
+    </div>
+  </div></section>
+
+  <div class="container page-body club-content">
+    <div class="alert success" th:if="${param.postRemoved != null}">The post has been removed and recorded in the moderation log.</div>
+    <div class="alert success" th:if="${param.joined != null}">You've joined! Member posts and the club roster are now visible.</div>
+    <div class="alert success" th:if="${param.left != null}">You've left this club.</div>
+    <div class="alert success" th:if="${param.roleUpdated != null}">Club roles have been updated.</div>
+    <div class="alert error" th:if="${param.roleError != null}">That role change was not allowed. Check the club's leadership rules.</div>
+    <div class="alert error" th:if="${param.transferFirst != null}">Transfer your leadership role to another member before leaving.</div>
+
+    <div class="group-layout">
+      <div class="group-main">
+        <section class="section-slim group-section">
+          <div class="section-head">
+            <div><span class="eyebrow">THE CLUB BOARD</span><h2>Group posts</h2><p class="section-caption">Updates and conversations posted to this club.</p></div>
+            <a class="inline-link" th:if="${isMember}" th:href="@{/posts/new(clubId=${club.clubId})}">+ Write a post</a>
+          </div>
+          <div class="feed-stack" th:if="${!posts.isEmpty()}">
+            <article class="post-card post-wide" th:each="post : ${posts}">
+              <div class="post-meta"><span class="avatar avatar-small" th:text="${#strings.substring(post.author.firstName,0,1)}">S</span>
+                <div><strong th:text="${post.author.fullName}">Student</strong><small th:text="${#temporals.format(post.publishDate,'MMM d, yyyy · h:mm a')}">Date</small></div>
+                <span class="tag tag-right" th:text="${post.visibility.name() == 'MEMBERS' ? 'Members only' : 'Public'}">Members only</span>
+              </div>
+              <h3 th:text="${post.title}">Announcement</h3><p class="post-message" th:text="${post.message}">Message</p>
+              <form class="moderation-form" th:if="${moderation.canRemove(currentStudent,post)}" method="post" th:action="@{/posts/{id}/delete(id=${post.announcementId})}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="returnTo" value="club">
+                <label class="sr-only" th:for="${'reason-' + post.announcementId}">Reason for removing post</label>
+                <input th:id="${'reason-' + post.announcementId}" name="reason" maxlength="240" placeholder="Reason (required for moderators)">
+                <button type="submit" class="button button-danger button-small" onclick="return confirm('Remove this post? This cannot be undone.')">Remove post</button>
+              </form>
+            </article>
+          </div>
+          <div class="empty-panel empty-small" th:if="${posts.isEmpty()}"><h3>No visible posts yet.</h3><p th:text="${isMember ? 'Start the discussion with a group update.' : 'Join to see the club’s members-only discussion.'}">No posts</p></div>
+        </section>
+
+        <section class="section-slim group-section">
+          <div class="section-head">
+            <div><span class="eyebrow">PLAN TOGETHER</span><h2>Club events</h2><p class="section-caption">Meetings, activities and events hosted by club members.</p></div>
+            <a class="inline-link" th:if="${isMember}" th:href="@{/events/new(clubId=${club.clubId})}">+ Create event</a>
+          </div>
+          <div class="event-list" th:if="${!events.isEmpty()}">
+            <a class="event-row" th:each="event : ${events}" th:href="@{/events/{id}(id=${event.activityId})}">
+              <span class="event-date"><strong th:text="${#temporals.format(event.startTime,'dd')}">12</strong><small th:text="${#temporals.format(event.startTime,'MMM')}">NOV</small></span>
+              <span class="event-info"><span class="eyebrow muted" th:text="${event.visibility.name() == 'MEMBERS' ? 'Members only' : 'Public event'}">Event</span><strong th:text="${event.title}">Event title</strong><small th:text="${event.location}">Location</small></span>
+              <span class="event-row-arrow">↗</span>
+            </a>
+          </div>
+          <div class="empty-panel empty-small" th:if="${events.isEmpty()}"><h3>No visible events yet.</h3><p>Club members can add the first activity.</p></div>
+        </section>
+      </div>
+      <aside class="group-aside">
+        <section class="roster-panel">
+          <div class="roster-title"><span class="eyebrow">MEET THE GROUP</span><h2>Members <span th:text="${memberCount}">0</span></h2></div>
+          <div th:if="${canSeeRoster}">
+            <p class="privacy-caption">Names and club roles are visible only to members and site admins. Student IDs and email addresses are never shown here.</p>
+            <div class="roster-list" th:if="${!members.isEmpty()}">
+              <div class="roster-item" th:each="member : ${members}">
+                <span class="avatar" th:text="${#strings.substring(member.student.firstName,0,1)}">S</span>
+                <div class="roster-person"><strong th:text="${member.student.fullName}">Member name</strong>
+                  <small th:text="${'Joined ' + #temporals.format(member.joinedAt,'MMM yyyy')}">Joined Nov 2026</small>
+                </div>
+                <span class="tag role-tag" th:classappend="${member.clubRole.name() == 'LEADER' ? 'role-leader' : (member.clubRole.name() == 'ADMIN' ? 'role-admin' : '')}"
+                  th:text="${member.clubRole.name() == 'LEADER' ? 'Leader' : (member.clubRole.name() == 'ADMIN' ? 'Club admin' : 'Member')}">Member</span>
+                <form th:if="${canManageRoles}" class="role-form" method="post" th:action="@{/clubs/{clubId}/members/{userId}/role(clubId=${club.clubId},userId=${member.student.userId})}">
+                  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                  <label class="sr-only" th:for="${'role-' + member.student.userId}">Club role for member</label>
+                  <select th:id="${'role-' + member.student.userId}" name="role">
+                    <option value="MEMBER" th:selected="${member.clubRole.name() == 'MEMBER'}">Member</option>
+                    <option value="ADMIN" th:selected="${member.clubRole.name() == 'ADMIN'}">Club admin</option>
+                    <option value="LEADER" th:selected="${member.clubRole.name() == 'LEADER'}">Leader</option>
+                  </select>
+                  <button class="button button-secondary button-small" type="submit">Save role</button>
+                </form>
+              </div>
+            </div>
+            <p class="privacy-caption" th:if="${canManageRoles}">Promoting a new leader transfers leadership; the previous leader becomes a club admin.</p>
+          </div>
+          <div class="roster-lock" th:unless="${canSeeRoster}">
+            <span class="roster-lock-icon">♙</span><h3>Join to meet the members</h3>
+            <p>The full roster is only visible to club members.</p>
+            <a class="inline-link" th:if="${currentStudent == null}" th:href="@{/login}">Log in to join →</a>
+          </div>
+        </section>
+        <section class="group-guidelines"><h3>Respect your community</h3><p>Keep club discussions welcoming. Club admins and site moderators may remove posts that violate campus or community rules.</p></section>
+      </aside>
+    </div>
+  </div>
+</main><div th:replace="~{fragments/shell :: footer}"></div></body></html>
