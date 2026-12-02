@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site administration · Cougar Commons</title><script th:src="@{/js/theme-init.js(v=3)}"></script><link rel="stylesheet" th:href="@{/css/styles.css}"><link rel="stylesheet" th:href="@{/css/theme.css(v=3)}"><script th:src="@{/js/theme-toggle.js(v=3)}" defer></script></head>
+<body><div th:replace="~{fragments/shell :: header}"></div>
+<main class="container page-body">
+  <section class="page-heading"><div><span class="eyebrow">SITE ADMINISTRATION</span><h1>Community oversight<span class="heading-period">.</span></h1><p>Manage site access, review posts and keep an audit trail of moderation actions.</p></div><span class="tag role-leader">Site admin only</span></section>
+  <div class="notice"><strong>Local development mode.</strong> Student emails and ID numbers are shown only to site admins. No university SSO or email ownership verification is implemented yet; use fictional test data.</div>
+  <div class="alert success" th:if="${param.postRemoved != null}">Post removed and the reason recorded.</div>
+  <div class="alert error" th:if="${param.moderationError != null}">Please add a removal reason (1–240 characters).</div>
+  <div class="alert success" th:if="${param.roleUpdated != null}">Site role saved. The affected user should sign out and back in to refresh their session.</div>
+  <div class="alert error" th:if="${param.roleError != null}">Role update rejected. The final site administrator cannot be demoted.</div>
+  <div class="dashboard-stats admin-stats"><div><span>Registered students</span><strong th:text="${users.size()}">0</strong></div><div><span>Posts to review</span><strong th:text="${allPosts.size()}">0</strong></div><div><span>Clubs</span><strong th:text="${clubs.size()}">0</strong></div></div>
+
+  <section class="admin-section"><div class="section-head"><div><span class="eyebrow">ACCESS CONTROL</span><h2>Student accounts &amp; site roles</h2></div></div>
+    <p class="section-caption">Changing a site role affects the entire application. Club-specific roles are managed from each club page.</p>
+    <div class="table-scroll"><table class="admin-table"><thead><tr><th>Student</th><th>Campus-format email</th><th>Student ID (test data)</th><th>Site role</th><th>Change role</th></tr></thead>
+    <tbody><tr th:each="student : ${users}"><td><strong th:text="${student.fullName}">Name</strong></td><td th:text="${student.email}">email</td><td th:text="${student.studentId}">ID</td>
+      <td><span class="tag" th:classappend="${student.siteAdmin ? 'role-leader' : ''}" th:text="${student.siteRole.name() == 'SITE_ADMIN' ? 'Site admin' : 'Student'}">Student</span></td>
+      <td><form class="admin-inline-form" method="post" th:action="@{/admin/users/{id}/role(id=${student.userId})}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label class="sr-only" th:for="${'site-role-' + student.userId}">Site role</label>
+        <select th:id="${'site-role-' + student.userId}" name="role"><option value="STUDENT" th:selected="${student.siteRole.name() == 'STUDENT'}">Student</option><option value="SITE_ADMIN" th:selected="${student.siteRole.name() == 'SITE_ADMIN'}">Site admin</option></select>
+        <button class="button button-secondary button-small" type="submit">Update</button>
+      </form></td>
+    </tr></tbody></table></div>
+  </section>
+
+  <section class="admin-section"><div class="section-head"><div><span class="eyebrow">CLUB LEADERSHIP</span><h2>Manage club roles</h2></div></div>
+    <p class="section-caption">Open a club to appoint a leader, grant club-admin permissions, or remove a club role.</p>
+    <div class="admin-club-grid"><a class="admin-club-link" th:each="club : ${clubs}" th:href="@{/clubs/{id}(id=${club.clubId})}">
+      <strong th:text="${club.name}">Club</strong><small th:text="${club.category}">Category</small><span>Manage members ↗</span>
+    </a></div>
+  </section>
+
+  <section class="admin-section"><div class="section-head"><div><span class="eyebrow">POST MODERATION</span><h2>Community posts</h2></div></div>
+    <p class="section-caption">Site admins can see public and club-only posts. A reason is required to remove another student's post; removal is logged.</p>
+    <div class="feed-stack admin-posts" th:if="${!allPosts.isEmpty()}"><article class="post-card post-wide" th:each="post : ${allPosts}">
+      <div class="post-meta"><span class="avatar avatar-small" th:text="${#strings.substring(post.author.firstName,0,1)}">S</span><div><strong th:text="${post.author.fullName}">Student</strong><small th:text="${#temporals.format(post.publishDate,'MMM d, yyyy · h:mm a')}">Date</small></div>
+      <span class="tag tag-right" th:text="${post.visibility.name() == 'MEMBERS' ? 'Members only' : 'Public'}">Public</span></div>
+      <h3 th:text="${post.title}">Post</h3><p class="post-message" th:text="${post.message}">Text</p>
+      <p class="privacy-caption" th:text="${post.club == null ? 'Campus-wide post' : ('Club: ' + post.club.name)}">Club</p>
+      <form class="moderation-form" method="post" th:action="@{/posts/{id}/delete(id=${post.announcementId})}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="returnTo" value="admin">
+        <label class="sr-only" th:for="${'admin-reason-' + post.announcementId}">Removal reason</label>
+        <input th:id="${'admin-reason-' + post.announcementId}" name="reason" maxlength="240" placeholder="Reason for removal (required if not yours)">
+        <button type="submit" class="button button-danger button-small" onclick="return confirm('Remove this post and record the moderation action?')">Remove post</button>
+      </form>
+    </article></div><div class="empty-panel empty-small" th:if="${allPosts.isEmpty()}">No posts to review.</div>
+  </section>
+
+  <section class="admin-section"><div class="section-head"><div><span class="eyebrow">AUDIT TRAIL</span><h2>Recent moderation actions</h2></div></div>
+    <div class="table-scroll" th:if="${!auditLog.isEmpty()}"><table class="admin-table"><thead><tr><th>When</th><th>Moderator</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+    <tbody><tr th:each="action : ${auditLog}"><td th:text="${#temporals.format(action.occurredAt,'MMM d, yyyy · h:mm a')}">Date</td><td th:text="${action.actor.fullName}">Actor</td><td th:text="${action.actionType}">Action</td>
+      <td th:text="${action.announcementId != null ? 'Post #' + action.announcementId : (action.targetUserId != null ? 'User #' + action.targetUserId : '—')}">Target</td><td th:text="${action.details}">Details</td>
+    </tr></tbody></table></div><div class="empty-panel empty-small" th:if="${auditLog.isEmpty()}">No moderation actions have been recorded.</div>
+  </section>
+<section class="admin-section"><div class="section-head"><div><span class="eyebrow">FLAGGED POSTS</span><h2>Open student reports</h2></div></div>
+<p>Reports stay in the audit workflow after a post is removed. Review the associated post in the moderation section before taking action.</p>
+<div class="report-list"><article class="report-card" th:each="report : ${openReports}"><strong th:text="${'Post #'+report.announcementId}">Post</strong><small th:text="${'Reported '+#temporals.format(report.createdAt,'MMM d, yyyy')}">Date</small><p th:text="${report.reason}">Report reason</p><span th:text="${report.club==null ? 'Campus-wide post' : report.club.name}">Club</span><form method="post" th:action="@{/reports/{id}/review(id=${report.reportId})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="button button-secondary button-small" type="submit">Dismiss report</button></form></article></div><p th:if="${openReports.isEmpty()}">No unresolved reports.</p></section>
+</main><div th:replace="~{fragments/shell :: footer}"></div></body></html>

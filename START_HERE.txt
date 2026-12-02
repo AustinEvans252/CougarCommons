@@ -1,0 +1,16 @@
+COUGAR COMMONS — CLUB MANAGEMENT + DARK MODE PATCH
+
+1. Extract ZIP; in VS Code File > Open Folder choose CougarCommons-SE370.
+2. Before running, back up your old project data/ folder and copy it into the new project folder if you want to retain test accounts.
+3. Windows PowerShell (inside the folder with gradlew.bat):
+   .\gradlew.bat clean test
+   .\gradlew.bat bootRun
+4. Browse http://localhost:8080/ and use the visible appearance toggle in the TOP blue strip.
+5. Browse Clubs > open a club; public events are visible to all. Join it to create club events and posts.
+6. Club managers (club LEADER or ADMIN) see "Club manager" in top navigation and can manage that specific club.
+7. The Club manager dashboard includes membership changes, post moderation and an income/expense ledger.
+8. To provision a club leader, sign in as your existing local SITE_ADMIN and promote a club member via that club page.
+
+All accounts/posts/memberships remain in the same local H2 file database: ./data/cougarcommons.mv.db
+Do not use real university credentials or student IDs in this local prototype.
+Read README.md for role details, tests and one-time local admin bootstrap instructions.

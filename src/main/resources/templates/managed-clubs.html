@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Club manager · Cougar Commons</title><script th:src="@{/js/theme-init.js(v=3)}"></script>
+<link rel="stylesheet" th:href="@{/css/styles.css}"><link rel="stylesheet" th:href="@{/css/theme.css(v=3)}">
+<script th:src="@{/js/theme-toggle.js(v=3)}" defer></script></head>
+<body><div th:replace="~{fragments/shell :: header}"></div>
+<main class="container page-body">
+ <section class="page-heading"><div><span class="eyebrow">PRIVATE WORKSPACE</span><h1>Club manager<span class="heading-period">.</span></h1><p>Manage the clubs where you're a leader or club admin.</p></div></section>
+ <div class="notice"><strong>Restricted access.</strong> This workspace is only for club leaders and club admins. Site administration is a separate role.</div>
+ <div class="admin-club-grid" th:if="${!managedClubs.isEmpty()}">
+  <a class="admin-club-link" th:each="club : ${managedClubs}" th:href="@{/clubs/{id}/manage(id=${club.clubId})}"><strong th:text="${club.name}">Club</strong><small th:text="${club.category}">Category</small><span>Manage membership, posts &amp; finances →</span></a>
+ </div>
+ <div class="empty-panel" th:if="${managedClubs.isEmpty()}"><h2>No clubs to manage yet</h2><p>A club leader or site admin must assign you the LEADER or ADMIN role for that club.</p><a class="button button-secondary" th:href="@{/clubs}">Browse clubs</a></div>
+</main><div th:replace="~{fragments/shell :: footer}"></div></body></html>
