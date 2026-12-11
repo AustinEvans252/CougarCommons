@@ -1,4 +1,4 @@
-**Latest changes (December 2, 2026):** See [RELEASE_NOTES_2026-12-02.md](RELEASE_NOTES_2026-12-02.md) and the update section at the bottom of this README.
+**Latest changes (December 2, 2026):** See [RELEASE_NOTES_2026-12-02.md](Notes/RELEASE_NOTES_2026-12-02.md) and the update section at the bottom of this README.
 
 # Latest update: club pages, private club manager workspace and visible appearance toggle
 
